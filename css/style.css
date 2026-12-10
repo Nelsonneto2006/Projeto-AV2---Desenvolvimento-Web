@@ -375,3 +375,146 @@ footer p {
     grid-column: 2;
     grid-row: 4;
 }
+
+
+/* ===== NOVA INTERFACE DJANGO ===== */
+
+main {
+    display: block;
+}
+
+header {
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+header nav {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+header nav a {
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+header nav a:hover {
+    text-decoration: underline;
+}
+
+.cabecalho-pagina {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+}
+
+.cabecalho-pagina h2 {
+    margin-bottom: 5px;
+}
+
+.tabela-despesas,
+.formulario-despesa {
+    background-color: #d9d9d9;
+    padding: 30px;
+    border-radius: 12px;
+    overflow-x: auto;
+}
+
+.tabela-despesas h3 {
+    margin-bottom: 20px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: white;
+}
+
+th,
+td {
+    padding: 14px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+}
+
+th {
+    background-color: #2d416d;
+    color: white;
+}
+
+tr:hover {
+    background-color: #f0f0f0;
+}
+
+.botao,
+.botao-secundario {
+    display: inline-block;
+    padding: 11px 18px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-family: inherit;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.botao {
+    background-color: #2d416d;
+    color: white;
+}
+
+.botao:hover {
+    background-color: #1f3158;
+}
+
+.botao-secundario {
+    background-color: #777;
+    color: white;
+}
+
+.formulario-despesa p {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-bottom: 18px;
+}
+
+.formulario-despesa input,
+.formulario-despesa select {
+    width: 100%;
+}
+
+.acoes-formulario {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.mensagem {
+    background-color: #d9ead3;
+    color: #274e13;
+    padding: 15px;
+    border-radius: 6px;
+    margin-bottom: 20px;
+}
+
+@media (max-width: 800px) {
+    .cabecalho-pagina {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .tabela-despesas,
+    .formulario-despesa {
+        padding: 18px;
+    }
+
+    table {
+        min-width: 650px;
+    }
+}

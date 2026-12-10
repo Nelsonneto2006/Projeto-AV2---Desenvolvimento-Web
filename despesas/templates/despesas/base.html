@@ -1,0 +1,40 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block titulo %}Fundação SpeedWagon{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+
+    <header>
+        <h1>Fundação SpeedWagon</h1>
+        <p>Controle de Despesas</p>
+
+        <nav>
+            <a href="{% url 'listar_despesas' %}">Despesas</a>
+            <a href="{% url 'cadastrar_despesa' %}">Nova despesa</a>
+            <a href="/admin/">Administração</a>
+        </nav>
+    </header>
+
+    <main>
+        {% if messages %}
+            {% for message in messages %}
+                <div class="mensagem">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        {% block conteudo %}
+        {% endblock %}
+    </main>
+
+    <footer>
+        <p>Fundação SpeedWagon - Controle financeiro</p>
+    </footer>
+
+</body>
+</html>

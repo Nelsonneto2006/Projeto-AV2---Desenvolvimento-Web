@@ -1,0 +1,94 @@
+
+{% extends "despesas/base.html" %}
+
+{% block titulo %}
+    Lista de Despesas | Fundação SpeedWagon
+{% endblock %}
+
+{% block conteudo %}
+
+<section class="cabecalho-pagina">
+    <div>
+        <h2>Minhas Despesas</h2>
+        <p>Acompanhe e gerencie suas despesas cadastradas.</p>
+    </div>
+
+    <a href="{% url 'cadastrar_despesa' %}" class="botao">
+        + Nova Despesa
+    </a>
+</section>
+
+<section class="tabela-despesas">
+
+    <h3>Despesas cadastradas</h3>
+
+    {% if despesas %}
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Descrição</th>
+                    <th>Categoria</th>
+                    <th>Valor</th>
+                    <th>Pagamento</th>
+                    <th>Status</th>
+                    <th>Data</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for despesa in despesas %}
+                    <tr>
+                        <td>{{ despesa.descricao }}</td>
+
+                        <td>{{ despesa.categoria.nome }}</td>
+
+                        <td>
+                            R$ {{ despesa.valor|floatformat:2 }}
+                        </td>
+
+                        <td>
+                            {{ despesa.get_forma_pagamento_display }}
+                        </td>
+
+                        <td>
+                            {{ despesa.get_status_display }}
+                        </td>
+
+                        <td>
+                            {{ despesa.data|date:"d/m/Y" }}
+                        </td>
+                        <td>
+                            {% if despesa.status == "pendente" %}
+                                <a href="{% url 'editar_despesa' despesa.pk %}" class="botao">
+                                    Editar
+                                </a>
+                            {% endif %}
+
+                            {% if despesa.status != "paga" %}
+                                <form method="POST"
+                                    action="{% url 'excluir_despesa' despesa.pk %}"
+                                    style="display: inline;"
+                                    onsubmit="return confirm('Tem certeza que deseja excluir esta despesa?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="botao-secundario">
+                                        Excluir
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    {% else %}
+
+        <p>Nenhuma despesa cadastrada até o momento.</p>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

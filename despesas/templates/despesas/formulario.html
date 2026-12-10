@@ -1,0 +1,39 @@
+
+{% extends "despesas/base.html" %}
+
+{% block titulo %}
+    Nova Despesa | Fundação SpeedWagon
+{% endblock %}
+
+{% block conteudo %}
+
+<section class="cabecalho-pagina">
+    <div>
+        <h2>{{ titulo_formulario|default:"Nova Despesa" }}</h2>
+        <p>Preencha os campos abaixo para cadastrar uma despesa.</p>
+    </div>
+</section>
+
+<section class="formulario-despesa">
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <div class="acoes-formulario">
+            <button type="submit" class="botao">
+                Salvar Despesa
+            </button>
+
+            <a href="{% url 'listar_despesas' %}" class="botao-secundario">
+                Cancelar
+            </a>
+        </div>
+
+    </form>
+
+</section>
+
+{% endblock %}
