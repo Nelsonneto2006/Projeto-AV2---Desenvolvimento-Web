@@ -68,3 +68,15 @@ class DespesaForm(forms.ModelForm):
             raise ValidationError("A data da despesa não pode ser futura.")
 
         return data
+    
+    def save(self, commit=True):
+        despesa = super().save(commit=False)
+
+        if despesa.status == "paga" and not despesa.data_pagamento:
+            despesa.data_pagamento = timezone.localdate()
+
+        if commit:
+            despesa.save()
+            self.save_m2m()
+
+        return despesa

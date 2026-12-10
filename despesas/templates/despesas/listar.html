@@ -22,6 +22,84 @@
 
     <h3>Despesas cadastradas</h3>
 
+    
+    
+    <form method="GET" class="formulario-busca">
+        <input
+            type="text"
+            name="busca"
+            placeholder="Pesquisar por descrição..."
+            value="{{ busca }}"
+        >
+
+        <select name="categoria">
+            <option value="">Todas as categorias</option>
+
+            {% for categoria in categorias %}
+                <option value="{{ categoria.id }}"
+                    {% if categoria_selecionada == categoria.id|stringformat:"s" %}
+                        selected
+                    {% endif %}>
+                    {{ categoria.nome }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <!-- NOVO FILTRO POR STATUS -->
+        <select name="status">
+            <option value="">Todos os status</option>
+
+            <option value="pendente"
+                {% if status_selecionado == "pendente" %}selected{% endif %}>
+                Pendente
+            </option>
+
+            <option value="paga"
+                {% if status_selecionado == "paga" %}selected{% endif %}>
+                Paga
+            </option>
+
+            <option value="cancelada"
+                {% if status_selecionado == "cancelada" %}selected{% endif %}>
+                Cancelada
+            </option>
+        </select>
+
+        <button type="submit" class="botao">
+            Pesquisar
+        </button>
+
+        <a href="{% url 'listar_despesas' %}" class="botao-secundario">
+            Limpar
+        </a>
+
+        <select name="ordenacao">
+            <option value="">Ordenação padrão</option>
+
+            <option value="data_recente"
+                {% if ordenacao_selecionada == "data_recente" %}selected{% endif %}>
+                Data mais recente
+            </option>
+
+            <option value="data_antiga"
+                {% if ordenacao_selecionada == "data_antiga" %}selected{% endif %}>
+                Data mais antiga
+            </option>
+
+            <option value="maior_valor"
+                {% if ordenacao_selecionada == "maior_valor" %}selected{% endif %}>
+                Maior valor
+            </option>
+
+            <option value="menor_valor"
+                {% if ordenacao_selecionada == "menor_valor" %}selected{% endif %}>
+                Menor valor
+            </option>
+        </select>
+    </form>
+
+
+
     {% if despesas %}
 
         <table>
@@ -60,6 +138,9 @@
                             {{ despesa.data|date:"d/m/Y" }}
                         </td>
                         <td>
+                            <a href="{% url 'detalhar_despesa' despesa.pk %}" class="botao-secundario">
+                                Detalhes
+                            </a>
                             {% if despesa.status == "pendente" %}
                                 <a href="{% url 'editar_despesa' despesa.pk %}" class="botao">
                                     Editar

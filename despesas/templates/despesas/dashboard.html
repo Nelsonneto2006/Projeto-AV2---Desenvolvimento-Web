@@ -1,0 +1,112 @@
+
+{% extends "despesas/base.html" %}
+
+{% block titulo %}
+    Dashboard | Fundação SpeedWagon
+{% endblock %}
+
+{% block conteudo %}
+
+<section class="cabecalho-pagina">
+    <div>
+        <h2>Dashboard Financeiro</h2>
+        <p>Acompanhe um resumo das suas despesas.</p>
+    </div>
+</section>
+
+<section class="tabela-despesas">
+
+    <h3>Resumo financeiro</h3>
+
+    <div class="indicadores-dashboard">
+
+        <div class="indicador">
+            <h4>Despesas canceladas</h4>
+            <p>R$ {{ despesas_canceladas|floatformat:2 }}</p>
+        </div>
+
+        <div class="indicador">
+            <h4>Total de despesas</h4>
+            <p>R$ {{ total_despesas|floatformat:2 }}</p>
+        </div>
+
+        <div class="indicador">
+            <h4>Despesas pagas</h4>
+            <p>R$ {{ despesas_pagas|floatformat:2 }}</p>
+        </div>
+
+        <div class="indicador">
+            <h4>Despesas pendentes</h4>
+            <p>R$ {{ despesas_pendentes|floatformat:2 }}</p>
+        </div>
+
+        <div class="indicador">
+            <h4>Quantidade de despesas</h4>
+            <p>{{ quantidade_despesas }}</p>
+        </div>
+
+        <div class="indicador">
+            <h4>Despesas pagas</h4>
+            <p>{{ quantidade_pagas }}</p>
+        </div>
+
+        <div class="indicador">
+             <h4>Despesas pendentes</h4>
+            <p>{{ quantidade_pendentes }}</p>
+        </div>
+
+        <div class="indicador">
+            <h4>Despesas canceladas</h4>
+            <p>{{ quantidade_canceladas }}</p>
+        </div>
+
+    </div>
+
+</section>
+
+<section class="tabela-despesas">
+
+    <h3>Despesas por categoria</h3>
+
+    <div class="grafico-dashboard">
+        <canvas id="graficoCategorias"></canvas>
+    </div>
+
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+<script>
+    const nomesCategorias = {{ nomes_categorias|safe }};
+    const valoresCategorias = {{ valores_categorias|safe }};
+
+    const elementoGrafico = document.getElementById("graficoCategorias");
+
+    new Chart(elementoGrafico, {
+        type: "doughnut",
+
+        data: {
+            labels: nomesCategorias,
+
+            datasets: [{
+                label: "Despesas por categoria",
+                data: valoresCategorias,
+                borderWidth: 2
+            }]
+        },
+
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: "bottom"
+                }
+            }
+        }
+    });
+</script>
+
+
+{% endblock %}
+ 

@@ -1,20 +1,127 @@
 
 from django.shortcuts import render, redirect,get_object_or_404
 from django.contrib import messages
-
-from .models import Despesa
+from django.db.models import Sum, Count
+from .models import Despesa, Categoria
 from .forms import DespesaForm
+
+def dashboard(request):
+    total_despesas = Despesa.objects.aggregate(
+        total=Sum("valor")
+    )["total"] or 0
+
+    despesas_pagas = Despesa.objects.filter(
+        status="paga"
+    ).aggregate(
+        total=Sum("valor")
+    )["total"] or 0
+
+    despesas_pendentes = Despesa.objects.filter(
+        status="pendente"
+    ).aggregate(
+        total=Sum("valor")
+    )["total"] or 0
+    
+    despesas_canceladas = Despesa.objects.filter(
+        status="cancelada"
+    ).aggregate(
+        total=Sum("valor")
+    )["total"] or 0
+
+    quantidade_despesas = Despesa.objects.aggregate(
+        quantidade=Count("id")
+    )["quantidade"]
+    
+    quantidade_pagas = Despesa.objects.filter(
+        status="paga"
+    ).count()
+
+    quantidade_pendentes = Despesa.objects.filter(
+        status="pendente"
+    ).count()
+
+    quantidade_canceladas = Despesa.objects.filter(
+        status="cancelada"
+    ).count()
+    
+    despesas_por_categoria = Despesa.objects.values(
+    "categoria__nome"
+    ).annotate(
+        total=Sum("valor")
+    ).order_by("categoria__nome")
+
+    nomes_categorias = [
+        item["categoria__nome"]
+        for item in despesas_por_categoria
+    ]
+
+    valores_categorias = [
+        float(item["total"])
+        for item in despesas_por_categoria
+    ]
+
+    contexto = {
+        "total_despesas": total_despesas,
+        "despesas_pagas": despesas_pagas,
+        "despesas_pendentes": despesas_pendentes,
+        "quantidade_despesas": quantidade_despesas,
+        "despesas_canceladas": despesas_canceladas,
+        "nomes_categorias": nomes_categorias,
+        "valores_categorias": valores_categorias,
+        "quantidade_pagas": quantidade_pagas,
+        "quantidade_pendentes": quantidade_pendentes,
+        "quantidade_canceladas": quantidade_canceladas,
+    }
+
+    return render(request, "despesas/dashboard.html", contexto)
+
 
 
 def listar_despesas(request):
+    categorias = Categoria.objects.all()
     despesas = Despesa.objects.select_related("categoria").all()
 
+    # Pesquisa por descrição
+    busca = request.GET.get("busca", "")
+
+    if busca:
+        despesas = despesas.filter(descricao__icontains=busca)
+
+    # Filtro por categoria
+    categoria_id = request.GET.get("categoria", "")
+
+    if categoria_id:
+        despesas = despesas.filter(categoria_id=categoria_id)
+
+    # Filtro por status
+    status_selecionado = request.GET.get("status", "")
+
+    if status_selecionado:
+        despesas = despesas.filter(status=status_selecionado)
+        
+    # Ordenação das despesas
+    ordenacao = request.GET.get("ordenacao", "")
+
+    opcoes_ordenacao = {
+        "data_recente": "-data",
+        "data_antiga": "data",
+        "maior_valor": "-valor",
+        "menor_valor": "valor",
+    }
+
+    if ordenacao in opcoes_ordenacao:
+        despesas = despesas.order_by(opcoes_ordenacao[ordenacao])
+
     contexto = {
-        "despesas": despesas,
+    "despesas": despesas,
+    "busca": busca,
+    "categorias": categorias,
+    "categoria_selecionada": categoria_id,
+    "status_selecionado": status_selecionado,
+    "ordenacao_selecionada": ordenacao,
     }
 
     return render(request, "despesas/listar.html", contexto)
-
 
 def cadastrar_despesa(request):
     if request.method == "POST":
@@ -56,7 +163,7 @@ def editar_despesa(request, pk):
 
     contexto = {
         "form": form,
-        "titulo_formulario": "Editar Despesa"
+        "titulo_formulario": "Editar Despesa",
     }
 
     return render(request, "despesas/formulario.html", contexto)
@@ -77,3 +184,15 @@ def excluir_despesa(request, pk):
         return redirect("listar_despesas")
 
     return redirect("listar_despesas")
+
+def detalhar_despesa(request, pk):
+    despesa = get_object_or_404(
+        Despesa.objects.select_related("categoria"),
+        pk=pk
+    )
+
+    contexto = {
+        "despesa": despesa,
+    }
+
+    return render(request, "despesas/detalhes.html", contexto)
