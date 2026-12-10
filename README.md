@@ -1,12 +1,12 @@
-# Fundação SpeedWagon - Controle de Despesas (Django)
+# Fundação SpeedWagon – Controle de Despesas (Django)
 
 ## 10.1. Identificação
 
 - **Nome do projeto:** Fundação SpeedWagon – Controle de Despesas
-- **Integrante(s):** [Preencher nome completo dos integrantes]
+- **Integrante:** Nelson de Souza Araújo Neto
 - **Disciplina:** Programação Web
 - **Unidade:** II – Back-end com Django
-- **Turma:** [Preencher turma]
+- **Turma:** 6º período de Ciências da Computação
 - **Tecnologias:** Python, Django, HTML, CSS, JavaScript e SQLite.
 
 ## 10.2. Descrição
@@ -33,6 +33,7 @@ O projeto possui dois modelos principais:
 Responsável por armazenar as categorias utilizadas na classificação das despesas.
 
 Campos:
+
 - `nome`: nome da categoria, com limite de 60 caracteres e valor único.
 
 O método `__str__()` retorna o nome da categoria, facilitando sua identificação no sistema.
@@ -42,6 +43,7 @@ O método `__str__()` retorna o nome da categoria, facilitando sua identificaç�
 Responsável por armazenar os registros financeiros.
 
 Campos:
+
 - `descricao`: descrição da despesa, com limite de 120 caracteres.
 - `valor`: valor financeiro, armazenado com duas casas decimais.
 - `categoria`: relacionamento com o modelo Categoria.
@@ -51,11 +53,13 @@ Campos:
 - `data_pagamento`: data em que a despesa foi paga, podendo permanecer vazia.
 
 O campo `status` possui três opções:
+
 - Pendente;
 - Paga;
 - Cancelada.
 
 O campo `forma_pagamento` possui quatro opções:
+
 - Pix;
 - Dinheiro;
 - Cartão;
@@ -75,6 +79,7 @@ A aplicação possui as seguintes funcionalidades implementadas:
 
 - Cadastro de novas despesas.
 - Listagem das despesas cadastradas.
+- Visualização dos detalhes de cada despesa.
 - Edição de despesas permitidas pelas regras do sistema.
 - Exclusão de despesas permitidas pelas regras do sistema.
 - Pesquisa de despesas pela descrição.
@@ -82,7 +87,7 @@ A aplicação possui as seguintes funcionalidades implementadas:
 - Filtro por status.
 - Ordenação por data, da mais recente para a mais antiga ou da mais antiga para a mais recente.
 - Ordenação por valor, do maior para o menor ou do menor para o maior.
-- Dashboard financeiro com indicadores de despesas.
+- Dashboard financeiro com indicadores de valores e quantidades de despesas.
 - Gráfico de distribuição dos valores por categoria.
 - Exibição de mensagens de sucesso e erro nas operações.
 - Preenchimento automático da data de pagamento quando uma despesa é marcada como paga.
@@ -95,43 +100,43 @@ As regras de negócio foram implementadas para garantir a consistência das info
 
 Não são permitidos valores iguais ou inferiores a zero.
 
-- Local: `despesas/forms.py`
-- Implementação: método `clean_valor()`.
+- **Local:** `despesas/forms.py`
+- **Implementação:** método `clean_valor()`.
 
 **2. A data da despesa não pode ser futura.**
 
 O sistema verifica a data informada e rejeita registros cuja data seja posterior à data atual.
 
-- Local: `despesas/forms.py`
-- Implementação: método `clean_data()`.
+- **Local:** `despesas/forms.py`
+- **Implementação:** método `clean_data()`.
 
 **3. A data de pagamento é preenchida automaticamente.**
 
 Quando uma despesa é marcada como paga, o sistema registra automaticamente a data atual, caso ainda não exista uma data de pagamento.
 
-- Local: `despesas/forms.py`
-- Implementação: método `save()` da classe `DespesaForm`.
+- **Local:** `despesas/forms.py`
+- **Implementação:** método `save()` da classe `DespesaForm`.
 
 **4. Despesas pagas ou canceladas não podem ser editadas.**
 
 O sistema impede a abertura do formulário de edição para despesas que estejam nesses estados e apresenta uma mensagem ao usuário.
 
-- Local: `despesas/views.py`
-- Implementação: função `editar_despesa()`.
+- **Local:** `despesas/views.py`
+- **Implementação:** função `editar_despesa()`.
 
 **5. Despesas pagas não podem ser excluídas.**
 
 O sistema bloqueia a exclusão de despesas pagas e apresenta uma mensagem de erro.
 
-- Local: `despesas/views.py`
-- Implementação: função `excluir_despesa()`.
+- **Local:** `despesas/views.py`
+- **Implementação:** função `excluir_despesa()`.
 
 **6. Categorias com despesas vinculadas não podem ser excluídas.**
 
 O relacionamento utiliza `on_delete=models.PROTECT`, impedindo a exclusão de categorias que possuam despesas relacionadas.
 
-- Local: `despesas/models.py`
-- Implementação: chave estrangeira do modelo `Despesa`.
+- **Local:** `despesas/models.py`
+- **Implementação:** chave estrangeira do modelo `Despesa`.
 
 ## 10.6. Consultas ORM
 
@@ -155,6 +160,9 @@ As principais consultas estão localizadas em `despesas/views.py`.
 | `Despesa.objects.filter(status="pendente").aggregate(total=Sum("valor"))` | Calcula o valor total das despesas pendentes. |
 | `Despesa.objects.filter(status="cancelada").aggregate(total=Sum("valor"))` | Calcula o valor total das despesas canceladas. |
 | `Despesa.objects.aggregate(quantidade=Count("id"))` | Conta a quantidade total de despesas cadastradas. |
+| `Despesa.objects.filter(status="paga").count()` | Conta a quantidade de despesas pagas. |
+| `Despesa.objects.filter(status="pendente").count()` | Conta a quantidade de despesas pendentes. |
+| `Despesa.objects.filter(status="cancelada").count()` | Conta a quantidade de despesas canceladas. |
 | `Despesa.objects.values("categoria__nome").annotate(total=Sum("valor"))` | Agrupa as despesas por categoria e calcula a soma dos valores de cada uma. |
 
 ## 10.7. Como executar
@@ -259,6 +267,7 @@ AV2/
 │   │   └── despesas/
 │   │       ├── base.html
 │   │       ├── dashboard.html
+│   │       ├── detalhes.html
 │   │       ├── listar.html
 │   │       └── formulario.html
 │   ├── models.py
@@ -301,9 +310,13 @@ As principais etapas foram:
 8. Criação dos testes automatizados.
 9. Preparação da documentação do projeto.
 
-Foram utilizadas branches para organizar o desenvolvimento, incluindo `feature/crud`.
+Foram utilizadas branches para organizar o desenvolvimento:
 
-**Participação:** [Descrever se o projeto foi individual ou em dupla e, em caso de dupla, informar as atividades de cada integrante.]
+- `feature/models`: implementação inicial dos modelos e estrutura do banco de dados.
+- `feature/crud`: desenvolvimento e finalização das funcionalidades, consultas, dashboard e testes.
+- `main`: branch principal, que recebeu a integração das alterações desenvolvidas.
+
+**Participação:** O projeto foi desenvolvido individualmente por Nelson de Souza Araújo Neto, desde a configuração inicial do ambiente até a implementação das funcionalidades, testes e documentação.
 
 ## 10.11. Decisões técnicas
 
@@ -352,7 +365,7 @@ Ferramentas de inteligência artificial foram utilizadas como apoio durante o de
 
 O código foi analisado e testado durante o desenvolvimento. As decisões finais e a responsabilidade pelo funcionamento do projeto permanecem com o desenvolvedor.
 
-| Data | Descrição do modelo | Prompt utilizado | Onde foi usado |
+| Data | Modelo de IA | Resumo do prompt utilizado | Onde foi usado |
 |---|---|---|---|
 | 09/12/2026 | ChatGPT – GPT-6 | Solicitação de análise e explicação de trechos do projeto Django. | `views.py`, `forms.py` e templates. |
 | 10/12/2026 | ChatGPT – GPT-6 | Orientação para implementar e verificar o preenchimento automático da data de pagamento. | `forms.py`. |
