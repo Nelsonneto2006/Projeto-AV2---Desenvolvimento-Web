@@ -2,8 +2,7 @@
 from django import forms
 from django.core.exceptions import ValidationError
 from django.utils import timezone
-
-from .models import Despesa
+from .models import Despesa, Categoria
 
 
 class DespesaForm(forms.ModelForm):
@@ -80,3 +79,20 @@ class DespesaForm(forms.ModelForm):
             self.save_m2m()
 
         return despesa
+
+class CategoriaForm(forms.ModelForm):
+
+    class Meta:
+        model = Categoria
+        fields = ["nome"]
+
+        labels = {
+            "nome": "Nome da categoria",
+        }
+
+        widgets = {
+            "nome": forms.TextInput(attrs={
+                "class": "form-control",
+                "placeholder": "Ex.: Alimentação",
+            }),
+        }

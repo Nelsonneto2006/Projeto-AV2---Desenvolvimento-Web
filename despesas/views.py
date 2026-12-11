@@ -1,9 +1,9 @@
 
 from django.shortcuts import render, redirect,get_object_or_404
 from django.contrib import messages
-from django.db.models import Sum, Count
+from django.db.models import Sum
 from .models import Despesa, Categoria
-from .forms import DespesaForm
+from .forms import DespesaForm, CategoriaForm
 
 def dashboard(request):
     total_despesas = Despesa.objects.aggregate(
@@ -28,9 +28,7 @@ def dashboard(request):
         total=Sum("valor")
     )["total"] or 0
 
-    quantidade_despesas = Despesa.objects.aggregate(
-        quantidade=Count("id")
-    )["quantidade"]
+    quantidade_despesas = Despesa.objects.count()
     
     quantidade_pagas = Despesa.objects.filter(
         status="paga"
@@ -196,3 +194,30 @@ def detalhar_despesa(request, pk):
     }
 
     return render(request, "despesas/detalhes.html", contexto)
+
+def listar_categorias(request):
+    categorias = Categoria.objects.all()
+
+    contexto = {
+        "categorias": categorias,
+    }
+
+    return render(request, "despesas/listar_categorias.html", contexto)
+
+def cadastrar_categoria(request):
+    if request.method == "POST":
+        form = CategoriaForm(request.POST)
+
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Categoria cadastrada com sucesso!")
+            return redirect("listar_categorias")
+
+    else:
+        form = CategoriaForm()
+
+    contexto = {
+        "form": form,
+    }
+
+    return render(request, "despesas/formulario_categoria.html", contexto)

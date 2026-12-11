@@ -1,0 +1,35 @@
+
+{% extends "despesas/base.html" %}
+
+{% block titulo %}
+    Nova Categoria | Fundação SpeedWagon
+{% endblock %}
+
+{% block conteudo %}
+
+<section class="cabecalho-pagina">
+    <div>
+        <h2>Nova Categoria</h2>
+        <p>Cadastre uma categoria para organizar suas despesas.</p>
+    </div>
+</section>
+
+<section class="formulario-despesa">
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <div class="acoes-formulario">
+            <button type="submit" class="btn btn-primary">
+                Salvar categoria
+            </button>
+
+            <a href="{% url 'listar_categorias' %}" class="btn btn-secondary">
+                Cancelar
+            </a>
+        </div>
+    </form>
+</section>
+
+{% endblock %}

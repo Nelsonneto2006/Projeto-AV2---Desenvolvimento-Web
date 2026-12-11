@@ -1,0 +1,45 @@
+
+{% extends "despesas/base.html" %}
+
+{% block titulo %}
+    Categorias | Fundação SpeedWagon
+{% endblock %}
+
+{% block conteudo %}
+
+<section class="cabecalho-pagina">
+    <div>
+        <h2>Minhas Categorias</h2>
+        <p>Gerencie as categorias utilizadas nas despesas.</p>
+    </div>
+
+    <a href="{% url 'cadastrar_categoria' %}" class="btn btn-primary">
+        Nova categoria
+    </a>
+</section>
+
+<section class="tabela-despesas">
+    <h3>Categorias cadastradas</h3>
+
+    {% if categorias %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Nome da categoria</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for categoria in categorias %}
+                    <tr>
+                        <td>{{ categoria.nome }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>Nenhuma categoria cadastrada.</p>
+    {% endif %}
+</section>
+
+{% endblock %}
